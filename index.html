@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Banking That Fits — Progressive Stitch</title>
+<style>
+:root{
+  --bg:#0f0f10;
+  --muted:#bdbdbd;
+  --accent:#6be3b2;
+}
+html,body{
+  height:100%;
+  margin:0;
+  background:var(--bg);
+  color:#fff;
+  font-family:Inter,system-ui,Arial,sans-serif;
+  overflow:hidden;
+}
+.section{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  opacity:0;
+  transition:opacity 0.8s ease;
+}
+.section.active{
+  opacity:1;
+}
+h1{
+  font-weight:600;
+  font-size:64px;
+  margin:0;
+}
+p.lead{
+  color:var(--muted);
+  margin-top:12px;
+  font-size:22px;
+}
+#workspace{
+  display:flex;
+  gap:28px;
+  align-items:stretch;
+  padding:36px;
+  box-sizing:border-box;
+  max-width:1300px;
+  margin:0 auto;
+}
+.left{
+  flex:1;
+  max-width:520px;
+  padding:28px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  backdrop-filter: blur(6px);
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+.right{
+  flex:1;
+  min-width:520px;
+  min-height:520px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+}
+.cards{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.04);
+  padding:14px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:transform .18s ease, background .18s ease;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.card:hover{
+  transform:translateY(-4px);
+  background:rgba(255,255,255,0.03);
+}
+.muted{color:var(--muted);font-size:14px;margin-top:8px}
+.stage {
+  width:100%;
+  height:520px;
+  background: linear-gradient(180deg,#070707, #0b0b0b);
+  border-radius:12px;
+  position:relative;
+  overflow:hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+svg.stitch-svg{
+  width:78%;
+  height:78%;
+  pointer-events:none;
+  position:absolute;
+  left:50%; top:48%;
+  transform:translate(-50%,-50%);
+  z-index:3;
+}
+path{
+  fill:none;
+  stroke:#DC4405;
+  stroke-width:2.2;
+  stroke-linecap:round;
+  stroke-dasharray:500;
+  stroke-dashoffset:500;
+  opacity:0.25;
+  transition:opacity .4s ease;
+}
+.stitched{
+  animation: stitchAnim 1.2s forwards ease;
+  opacity:1;
+  filter:drop-shadow(0 0 12px rgba(220,68,5,0.9));
+}
+@keyframes stitchAnim{ to{ stroke-dashoffset:0; } }
+.scan-line{
+  position:absolute;
+  left:0;
+  width:100%;
+  height:3px;
+  background:linear-gradient(90deg,transparent,#DC4405,transparent);
+  box-shadow:0 0 20px #DC4405;
+  opacity:0;
+  z-index:4;
+}
+.scan-animate{ animation: scanMove 1.2s linear forwards; }
+@keyframes scanMove{0%{top:0%;opacity:0;}5%{opacity:1;}95%{opacity:1;}100%{top:100%;opacity:0;} }
+.scan-text{
+  position:absolute;
+  bottom:-40px;
+  width:100%;
+  text-align:center;
+  font-size:14px;
+  letter-spacing:0.08em;
+  color:#DC4405;
+  opacity:0;
+  transition:opacity .4s ease;
+  z-index:5;
+}
+.scan-text.show{ opacity:1; }
+#shirtImg{
+  position:absolute; left:50%; top:46%; transform:translate(-50%,-50%) scale(0.98);
+  max-width:78%; max-height:78%; opacity:0;
+  transition:opacity .6s cubic-bezier(.2,.9,.2,1), transform .6s cubic-bezier(.2,.9,.2,1);
+  z-index:6; border-radius:6px; pointer-events:none;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+}
+#shirtImg.show{ opacity:1; transform:translate(-50%,-50%) scale(1.02); }
+.tape{
+  position:absolute; top:14px; left:18px; z-index:5; display:flex;align-items:center;gap:8px;
+  background: rgba(0,0,0,0.35); padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.04);
+}
+.tape .num{ font-weight:700; color:var(--accent); margin-left:6px; font-size:15px; min-width:48px; text-align:center; transition: opacity .3s ease; }
+.revealArea{ margin-top:6px; text-align:center; min-height:72px; z-index:6; }
+.revealArea .title{ opacity:0; transition:opacity 420ms ease; font-size:20px; }
+.revealArea .desc{ opacity:0; transition:opacity 420ms ease 160ms; color:var(--muted); margin-top:6px; }
+.revealArea .products{ opacity:0; transition:opacity 420ms ease 320ms; margin-top:10px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.productCard{
+  background: rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:12px;
+  padding:12px;
+  width:150px;
+  text-align:center;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  transition:transform .2s ease;
+}
+.productCard img{ width:100%; height:100px; object-fit:cover; border-radius:6px; }
+.productCard:hover{ transform:translateY(-4px); }
+.cta-buttons{ display:flex; flex-direction:column; gap:12px; margin-top:16px; width:100%; }
+.cta-buttons a{ 
+  display:block; text-decoration:none; text-align:center; padding:12px 16px; 
+  border-radius:10px; font-weight:600; color:#fff; 
+  background:var(--accent); transition:background .2s ease; 
+}
+.cta-buttons a:hover{ background:#4bb38d; }
+@media (max-width:980px){ #workspace{flex-direction:column;padding:18px} .stage{height:420px} svg.stitch-svg{width:86%; height:86%} .productCard{width:45%;} }
+</style>
+</head>
+<body>
+
+<section class="section active">
+  <h1>Banking that fits</h1>
+  <p class="lead">A bespoke experience of banking</p>
+</section>
+
+<section class="section">
+  <h1>Because one size fits all…doesn't always fit</h1>
+  <p class="lead">Let's get you tailored</p>
+</section>
+
+<section class="section" id="workspaceSection" style="align-items:flex-start;">
+  <div id="workspace">
+    <div class="left" id="leftPanel">
+      <h2 id="promptTitle">Let's get you measured for the best banking fit</h2>
+      <p id="promptText" class="muted">Choose the option that feels most like how you'd act in this moment.</p>
+      <div class="cards" id="cardContainer"></div>
+      <div class="muted" style="margin-top:12px">Make 5 choices to finish.</div>
+    </div>
+
+    <div class="right">
+      <div class="stage" id="stage">
+        <div class="tape" aria-hidden="true">
+          <div style="color:var(--muted);font-size:13px">Now Measuring</div>
+          <div class="num" id="tapeNum">Income Structure</div>
+        </div>
+        <svg class="stitch-svg" viewBox="0 0 200 200" aria-hidden="true">
+          <path id="s1" d="M60 50 L100 30 L140 50"/>
+          <path id="s2" d="M60 50 L45 80"/>
+          <path id="s3" d="M140 50 L155 80"/>
+          <path id="s4" d="M70 80 L70 150 M130 80 L130 150"/>
+          <path id="s5" d="M70 150 L130 150"/>
+        </svg>
+        <div class="scan-line" id="scanLine"></div>
+        <div class="scan-text" id="scanText"></div>
+        <img id="shirtImg" src="https://i.imgur.com/gkVDRtX.png" alt="Your shirt design" />
+      </div>
+      <div class="revealArea" id="revealArea">
+        <div class="title" id="revealTitle">Your Fit is Ready</div>
+        <div class="desc" id="revealDesc">A tailored composition formed from your choices.</div>
+        <div class="products" id="productButtons"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const sections = document.querySelectorAll('.section');
+let current = 0;
+let isScrolling = false;
+
+function showSection(index){ sections.forEach((sec,i)=> sec.classList.toggle('active', i===index)); }
+
+function scrollHandler(e){
+  if(isScrolling) return;
+  isScrolling = true;
+  if(e.deltaY > 0 && current < sections.length-1) current++;
+  else if(e.deltaY < 0 && current > 0) current--;
+  showSection(current);
+  setTimeout(()=>isScrolling=false, 800);
+}
+
+window.addEventListener('wheel', scrollHandler, {passive:true});
+window.addEventListener('touchstart', e => touchStartY = e.touches[0].clientY, {passive:true});
+window.addEventListener('touchmove', e => { const delta = touchStartY - e.touches[0].clientY; scrollHandler({deltaY: delta}); touchStartY = e.touches[0].clientY; });
+let touchStartY = 0;
+
+// PROMPTS + ANSWERS
+const prompts = [
+  {title:'You receive an extra TZS 500,000 this month. What feels right?', options:[
+    {label:'Keep it aside for the future', tag:'saver'},
+    {label:'Use part, save part', tag:'balanced'},
+    {label:'Invest into my hustle', tag:'entrepreneur'},
+    {label:'Treat myself - use it now', tag:'balanced'}
+  ]},
+  {title:'It’s the last week before your next income arrives. How are you?', options:[
+    {label:'I still have money left', tag:'balanced'},
+    {label:'I’m okay but careful', tag:'balanced'},
+    {label:'Waiting for next payment', tag:'saver'},
+    {label:'I used everything but it was worth it', tag:'entrepreneur'}
+  ]},
+  {title:'Your phone breaks; you need TZS 200,000 now. What do you do?', options:[
+    {label:'Use my savings', tag:'saver'},
+    {label:'Reduce other spending & adjust', tag:'balanced'},
+    {label:'Borrow or use business cash', tag:'entrepreneur'},
+    {label:'Struggle & delay', tag:'balanced'}
+  ]},
+  {title:'You check balance in the morning and see extra funds. What do you do?', options:[
+    {label:'Deposit into long-term savings', tag:'saver'},
+    {label:'Use a little for a treat', tag:'balanced'},
+    {label:'Send to family needs', tag:'balanced'},
+    {label:'Allocate to business', tag:'entrepreneur'}
+  ]},
+  {title:'Thinking of a big gadget purchase — what do you do?', options:[
+    {label:'Wait & save', tag:'saver'},
+    {label:'Buy now & enjoy', tag:'balanced'},
+    {label:'Ask if it benefits family', tag:'balanced'},
+    {label:'Buy if it helps work', tag:'entrepreneur'}
+  ]}
+];
+
+const cardContainer = document.getElementById('cardContainer');
+const promptTitle = document.getElementById('promptTitle');
+const promptText = document.getElementById('promptText');
+const leftPanel = document.getElementById('leftPanel');
+const tapeNum = document.getElementById('tapeNum');
+const shirtImg = document.getElementById('shirtImg');
+const revealTitle = document.getElementById('revealTitle');
+const revealDesc = document.getElementById('revealDesc');
+const productButtons = document.getElementById('productButtons');
+const seams = ["s1","s2","s3","s4","s5"];
+const scanText = document.getElementById("scanText");
+const scanLine = document.getElementById("scanLine");
+
+const tapeLabels = [
+  "Income Structure",
+  "Cash Flow Tension — The Waist",
+  "Savings Personality — The Stitch Pattern",
+  "Scale Ambition — The Shoulders",
+  "Financial Geography — The Fabric Finish"
+];
+
+const messages = [
+  "Calibrating liquidity rhythm...",
+  "Mapping growth posture...",
+  "Aligning capital flow...",
+  "Measuring financial tension...",
+  "Finalizing tailored structure..."
+];
+
+let promptIndex = 0;
+let stitchIndex = 0;
+let userTags = [];
+
+function renderPrompt(i){
+  cardContainer.innerHTML = '';
+  const p = prompts[i];
+  promptTitle.innerText = p.title;
+  promptText.innerText = "Choose the option that feels most like how you'd act in this moment.";
+  p.options.forEach(opt=>{
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.textContent = opt.label;
+    el.onclick = ()=> chooseOption(opt.tag);
+    cardContainer.appendChild(el);
+  });
+}
+renderPrompt(promptIndex);
+
+function chooseOption(tag){
+  userTags.push(tag);
+
+  if(stitchIndex < seams.length){
+    scanText.textContent = messages[stitchIndex];
+    scanText.classList.add("show");
+    scanLine.classList.add("scan-animate");
+    setTimeout(()=>{
+      document.getElementById(seams[stitchIndex]).classList.add("stitched");
+      scanText.classList.remove("show");
+      scanLine.classList.remove("scan-animate");
+      stitchIndex++;
+    },1200);
+  }
+
+  tapeNum.style.opacity = 0;
+  setTimeout(()=>{ tapeNum.textContent = tapeLabels[promptIndex]; tapeNum.style.opacity = 1; },200);
+
+  promptIndex++;
+  if(promptIndex < prompts.length){
+    setTimeout(()=> renderPrompt(promptIndex), 260);
+  } else {
+    setTimeout(()=> finalizeFit(), 420);
+    cardContainer.innerHTML = '<div class="muted">Finishing your bespoke fit…</div>';
+  }
+}
+
+function finalizeFit(){
+  shirtImg.classList.add('show');
+  seams.forEach(id=>{ const path = document.getElementById(id); if(path) path.style.opacity = 0; });
+  scanLine.style.opacity = 0;
+  scanText.style.opacity = 0;
+  tapeNum.style.opacity = 0;
+
+  const counts = {saver:0, balanced:0, entrepreneur:0};
+  userTags.forEach(t=>counts[t]++);
+  let maxTag = Object.keys(counts).reduce((a,b)=>counts[a]>=counts[b]?a:b);
+
+  const productCatalogue = {
+    saver:[
+      {name:"GTSavings Account", img:"https://i.imgur.com/8QO8bHG.png", url:"https://www.gtbank.co.tz/personal-banking/accounts/savings-investment-accounts/savings-account"},
+      {name:"GTTarget Account", img:"https://i.imgur.com/7K7nXZU.png", url:"https://www.gtbank.co.tz/personal-banking/accounts/savings-investment-accounts/jibakishie-account-2"},
+      {name:"Jibakishie Account", img:"https://i.imgur.com/vlXY6Zk.png", url:"https://www.gtbank.co.tz/personal-banking/accounts/savings-investment-accounts/jibakishie-account"}
+    ],
+    balanced:[
+      {name:"Current Account", img:"https://i.imgur.com/rqz7OJU.png", url:"https://www.gtbank.co.tz/business-banking/accounts/current-account"},
+      {name:"Salary Account", img:"https://i.imgur.com/3c4gDZ7.png", url:"https://www.gtbank.co.tz/personal-banking/accounts/current-accounts/salary-account"},
+      {name:"Instant Debit MasterCard", img:"https://i.imgur.com/2J0VgWm.png", url:"https://www.gtbank.co.tz/personal-banking/cards/instant-debit-mastercard"}
+    ],
+    entrepreneur:[
+      {name:"Kinara Account", img:"https://i.imgur.com/9n0mB5F.png", url:"#"},
+      {name:"Business Suite", img:"https://i.imgur.com/fR4LQDX.png", url:"#"},
+      {name:"Overdraft Facility", img:"https://i.imgur.com/Lx8PExy.png", url:"https://www.gtbank.co.tz/business-banking/loans-advances/overdraft"}
+    ]
+  };
+
+  const selectedProducts = productCatalogue[maxTag].slice(0,3);
+
+  // CLEAR LEFT PANEL CONTENT AND SHOW PRODUCTS
+  leftPanel.innerHTML = '';
+  selectedProducts.forEach(p=>{
+    const card = document.createElement('a');
+    card.className = 'productCard';
+    card.href = p.url;
+    card.target = "_blank";
+    card.innerHTML = `<img src="${p.img}" alt="${p.name}" /><div>${p.name}</div>`;
+    leftPanel.appendChild(card);
+  });
+
+  // ADD CTA BUTTONS
+  const ctaDiv = document.createElement('div');
+  ctaDiv.className = 'cta-buttons';
+  const cta1 = document.createElement('a');
+  cta1.href = "https://linktr.ee/gtworldtanzania"; cta1.target="_blank"; cta1.textContent = "Open Account Now";
+  const cta2 = document.createElement('a');
+  cta2.href = "https://www.gtbank.co.tz/"; cta2.target="_blank"; cta2.textContent = "Learn More About Your Fit";
+  ctaDiv.appendChild(cta1);
+  ctaDiv.appendChild(cta2);
+  leftPanel.appendChild(ctaDiv);
+
+  productButtons.innerHTML = ''; // Keep right panel as is if needed
+  setTimeout(()=> revealTitle.style.opacity = '1', 320);
+  setTimeout(()=> revealDesc.style.opacity = '1', 520);
+}
+</script>
+</body>
+</html>
